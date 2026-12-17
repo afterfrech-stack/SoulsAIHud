@@ -1,7 +1,7 @@
-/* Souls AI HUD 1.4.2 — floating root-level UI window */
+/* Souls AI HUD 1.4.3 — floating root-level UI window */
 (function(){
 "use strict";
-var PARAMS=[{"key":"lookAheadKv","def":0.6,"kind":"number","step":0.01,"group":"Руление","label":"Скоростное упреждение","hint":"Коэффициент скоростного упреждения руления: большее значение обычно переносит цель дальше вперёд и усиливает срезку. Точная формула 0.40 не подтверждена. По умолчанию: 0.6."},{"key":"minStTargetDist","def":4.5,"kind":"number","step":0.1,"group":"Руление","label":"Минимальная дистанция цели","hint":"Минимальная дистанция до цели руления, м. В тестах малые значения делали руление резким, большие — более ранним. Точное взаимодействие с lookAheadKv неизвестно. По умолчанию: 4.5."},{"key":"planErrorSmoothing","def":true,"kind":"bool","step":null,"group":"Руление","label":"Сглаживание ошибки плана","hint":"Включает сглаживание ошибки плана. Может влиять на устойчивость и задержку коррекции; точный алгоритм и эффект на прицепе не установлены. По умолчанию: true."},{"key":"str","def":1,"kind":"number","step":0.01,"group":"Руление","label":"str","hint":"Числовой коэффициент str. Точное назначение в доступном справочнике не раскрыто. По умолчанию: 1."},{"key":"stt","def":0.5,"kind":"number","step":0.01,"group":"Руление","label":"stt","hint":"Числовой коэффициент stt. Точное назначение в доступном справочнике не раскрыто. По умолчанию: 0.5."},{"key":"staticFrictionCoefMult","def":0.95,"kind":"number","step":0.01,"group":"Скорость и тяга","label":"Множитель сцепления","hint":"Множитель расчётного сцепления. В наших тестах влияет на планируемые скорости в поворотах, эффект зависит от риска и покрытия. Не меняет физику шин. По умолчанию: 0.95."},{"key":"throttleKp","def":0.5,"kind":"number","step":0.01,"group":"Скорость и тяга","label":"Коэффициент газа","hint":"Предположительно пропорциональный коэффициент регулятора газа. В предыдущих испытаниях заметный эффект не установлен. По умолчанию: 0.5."},{"key":"targetSpeedSmootherRate","def":10,"kind":"number","step":1,"group":"Скорость и тяга","label":"Сглаживание скорости","hint":"Предполагаемая скорость сглаживания целевой скорости. Точная формула и влияние на ходу не установлены. По умолчанию: 10."},{"key":"throttleTcs","def":"on","kind":"onoff","step":null,"group":"Скорость и тяга","label":"Контроль пробуксовки","hint":"Переключатель контроля пробуксовки газом; конкретный алгоритм штатного AI не раскрыт. По умолчанию: on."},{"key":"understeerThrottleControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Газ при недостаточной поворачиваемости","hint":"Предположительно корректирует газ при недостаточной поворачиваемости; on — включено, off — выключено. По умолчанию: on."},{"key":"oversteerThrottleControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Газ при избыточной поворачиваемости","hint":"Предположительно корректирует газ при избыточной поворачиваемости; точная логика неизвестна. По умолчанию: on."},{"key":"underSteerBrakeControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Торможение при недостаточной поворачиваемости","hint":"Предположительно регулирует торможение при недостаточной поворачиваемости; это не настройка штатной ESC автомобиля. По умолчанию: on."},{"key":"abBrakeControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"abBrakeControl","hint":"Переключатель алгоритма торможения AI. Расшифровка ab и точная логика не установлены. По умолчанию: on."},{"key":"turnForceCoef","def":2,"kind":"number","step":0.1,"group":"Планировщик","label":"Коэффициент turnForce","hint":"Коэффициент силы поворота планировщика (предположительно). В испытаниях изменение не дало видимого эффекта. По умолчанию: 2."},{"key":"springForceIntegratorDispLim","def":0.1,"kind":"number","step":0.01,"group":"Планировщик","label":"Лимит смещения интегратора","hint":"Предполагаемый предел смещения интегратора пружинной оптимизации пути. Отдельно ещё не проверен. По умолчанию: 0.1."},{"key":"edgeDist","def":0,"kind":"number","step":0.1,"group":"Планировщик","label":"edgeDist","hint":"Предполагаемый отступ от границы дорожного коридора. Значения от −2 до 4 не дали видимого эффекта при изменении на ходу. По умолчанию: 0."},{"key":"applyWidthMarginOffset","def":true,"kind":"bool","step":null,"group":"Планировщик","label":"Учёт ширины","hint":"Предположительно включает учёт запаса по ширине. В совместных тестах с edgeDist эффекта не обнаружено. По умолчанию: true."},{"key":"driveStyle","def":"default","kind":"text","step":null,"group":"Планировщик","label":"Стиль вождения","hint":"Строковое обозначение стиля вождения. Подтверждено default; остальные значения требуют проверки. По умолчанию: default."},{"key":"awarenessForceCoef","def":0.25,"kind":"number","step":0.01,"group":"Окружение","label":"awarenessForceCoef","hint":"Предположительно коэффициент реакции на окружение. Точная логика и единицы неизвестны. По умолчанию: 0.25."},{"key":"trafficWaitTime","def":2,"kind":"number","step":0.1,"group":"Окружение","label":"Время ожидания","hint":"Предположительно время ожидания в дорожном трафике. Точные условия применения не установлены. По умолчанию: 2."},{"key":"enableElectrics","def":true,"kind":"bool","step":null,"group":"Окружение","label":"Электрооборудование","hint":"Предположительно разрешает AI управлять электрооборудованием. Конкретный набор устройств не подтверждён. По умолчанию: true."}];
+var PARAMS=[{"key":"lookAheadKv","def":0.6,"kind":"number","step":0.05,"group":"Руление","label":"Скоростное упреждение","hint":"Коэффициент скоростного упреждения руления: большее значение обычно переносит цель дальше вперёд и усиливает срезку. Точная формула 0.40 не подтверждена. По умолчанию: 0.6."},{"key":"minStTargetDist","def":4.5,"kind":"number","step":0.5,"group":"Руление","label":"Минимальная дистанция цели","hint":"Минимальная дистанция до цели руления, м. В тестах малые значения делали руление резким, большие — более ранним. Точное взаимодействие с lookAheadKv неизвестно. По умолчанию: 4.5."},{"key":"planErrorSmoothing","def":true,"kind":"bool","step":null,"group":"Руление","label":"Сглаживание ошибки плана","hint":"Включает сглаживание ошибки плана. Может влиять на устойчивость и задержку коррекции; точный алгоритм и эффект на прицепе не установлены. По умолчанию: true."},{"key":"str","def":1,"kind":"number","step":0.05,"group":"Руление","label":"str","hint":"Числовой коэффициент str. Точное назначение в доступном справочнике не раскрыто. По умолчанию: 1."},{"key":"stt","def":0.5,"kind":"number","step":0.05,"group":"Руление","label":"stt","hint":"Числовой коэффициент stt. Точное назначение в доступном справочнике не раскрыто. По умолчанию: 0.5."},{"key":"staticFrictionCoefMult","def":0.95,"kind":"number","step":0.05,"group":"Скорость и тяга","label":"Множитель сцепления","hint":"Множитель расчётного сцепления. В наших тестах влияет на планируемые скорости в поворотах, эффект зависит от риска и покрытия. Не меняет физику шин. По умолчанию: 0.95."},{"key":"throttleKp","def":0.5,"kind":"number","step":0.05,"group":"Скорость и тяга","label":"Коэффициент газа","hint":"Предположительно пропорциональный коэффициент регулятора газа. В предыдущих испытаниях заметный эффект не установлен. По умолчанию: 0.5."},{"key":"targetSpeedSmootherRate","def":10,"kind":"number","step":1,"group":"Скорость и тяга","label":"Сглаживание скорости","hint":"Предполагаемая скорость сглаживания целевой скорости. Точная формула и влияние на ходу не установлены. По умолчанию: 10."},{"key":"throttleTcs","def":"on","kind":"onoff","step":null,"group":"Скорость и тяга","label":"Контроль пробуксовки","hint":"Переключатель контроля пробуксовки газом; конкретный алгоритм штатного AI не раскрыт. По умолчанию: on."},{"key":"understeerThrottleControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Газ при недостаточной поворачиваемости","hint":"Предположительно корректирует газ при недостаточной поворачиваемости; on — включено, off — выключено. По умолчанию: on."},{"key":"oversteerThrottleControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Газ при избыточной поворачиваемости","hint":"Предположительно корректирует газ при избыточной поворачиваемости; точная логика неизвестна. По умолчанию: on."},{"key":"underSteerBrakeControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"Торможение при недостаточной поворачиваемости","hint":"Предположительно регулирует торможение при недостаточной поворачиваемости; это не настройка штатной ESC автомобиля. По умолчанию: on."},{"key":"abBrakeControl","def":"on","kind":"onoff","step":null,"group":"Стабилизация","label":"abBrakeControl","hint":"Переключатель алгоритма торможения AI. Расшифровка ab и точная логика не установлены. По умолчанию: on."},{"key":"turnForceCoef","def":2,"kind":"number","step":0.1,"group":"Планировщик","label":"Коэффициент turnForce","hint":"Коэффициент силы поворота планировщика (предположительно). В испытаниях изменение не дало видимого эффекта. По умолчанию: 2."},{"key":"springForceIntegratorDispLim","def":0.1,"kind":"number","step":0.01,"group":"Планировщик","label":"Лимит смещения интегратора","hint":"Предполагаемый предел смещения интегратора пружинной оптимизации пути. Отдельно ещё не проверен. По умолчанию: 0.1."},{"key":"edgeDist","def":0,"kind":"number","step":0.5,"group":"Планировщик","label":"edgeDist","hint":"Предполагаемый отступ от границы дорожного коридора. Значения от −2 до 4 не дали видимого эффекта при изменении на ходу. По умолчанию: 0."},{"key":"applyWidthMarginOffset","def":true,"kind":"bool","step":null,"group":"Планировщик","label":"Учёт ширины","hint":"Предположительно включает учёт запаса по ширине. В совместных тестах с edgeDist эффекта не обнаружено. По умолчанию: true."},{"key":"driveStyle","def":"default","kind":"text","step":null,"group":"Планировщик","label":"Стиль вождения","hint":"Строковое обозначение стиля вождения. Подтверждено default; остальные значения требуют проверки. По умолчанию: default."},{"key":"awarenessForceCoef","def":0.25,"kind":"number","step":0.05,"group":"Окружение","label":"awarenessForceCoef","hint":"Предположительно коэффициент реакции на окружение. Точная логика и единицы неизвестны. По умолчанию: 0.25."},{"key":"trafficWaitTime","def":2,"kind":"number","step":0.5,"group":"Окружение","label":"Время ожидания","hint":"Предположительно время ожидания в дорожном трафике. Точные условия применения не установлены. По умолчанию: 2."},{"key":"enableElectrics","def":true,"kind":"bool","step":null,"group":"Окружение","label":"Электрооборудование","hint":"Предположительно разрешает AI управлять электрооборудованием. Конкретный набор устройств не подтверждён. По умолчанию: true."}];
 var ROOT='/ui/modules/apps/SoulsAIHud/';
 var STORE='souls.aihud.v1';
 var groups=[];
@@ -15,62 +15,6 @@ function load(){try{return JSON.parse(localStorage.getItem(STORE))||{};}catch(e)
 function persist(x){try{localStorage.setItem(STORE,JSON.stringify(x));return true;}catch(e){return false;}}
 function literal(v){if(v===null||v===undefined)return 'nil';if(typeof v==='number'){if(!isFinite(v))throw Error('Non-finite number');return String(v);}if(typeof v==='boolean')return String(v);if(typeof v==='string'){if(!/^[a-zA-Z0-9_.-]{1,64}$/.test(v))throw Error('Invalid string: '+v);return '"'+v+'"';}if(Array.isArray(v))return '{'+v.map(literal).join(',')+'}';if(typeof v==='object')return '{'+Object.keys(v).map(function(k){return '['+literal(k)+']='+literal(v[k]);}).join(',')+'}';throw Error('Invalid value');}
 function check(c){var o=c.o; if(!Number.isFinite(o.speed)||o.speed<0||o.speed>1000)throw Error('Скорость: 0–1000 км/ч');if(!Number.isFinite(o.risk)||o.risk<0||o.risk>1)throw Error('Risk: 0–1');if(!Number.isInteger(o.laps)||o.laps<1||o.laps>100)throw Error('Круги: 1–100');if(!Number.isFinite(o.drivability)||o.drivability<0||o.drivability>1)throw Error('Drivability: 0–1');['overrideSteerThreshold','overridePedalThreshold'].forEach(function(k){if(!Number.isFinite(o[k])||o[k]<0.01||o[k]>1)throw Error('Порог перехвата: 0.01–1');});PARAMS.forEach(function(p){if(!valid(p,c.p[p.key]))throw Error('Проверь '+p.key);});}
-function steppedNumber(current,step,direction,min,max){
-  if(!Number.isFinite(current)||!Number.isFinite(step)||step<=0||(direction!==1&&direction!==-1))return null;
-  // Remove binary floating point noise while preserving off-grid fractional values.
-  var next=Number((current+direction*step).toPrecision(15));
-  if(!Number.isFinite(next))return null;
-  if(Number.isFinite(min))next=Math.max(min,next);
-  if(Number.isFinite(max))next=Math.min(max,next);
-  return next;
-}
-angular.module('beamng.apps').directive('saiStep',function stepDirective(){
-  return {restrict:'A',require:'ngModel',link:function(scope,element,attrs,model){
-    var input=element[0], wrap=input.parentNode;
-    var up=wrap.querySelector('[data-sai-step-up]'), down=wrap.querySelector('[data-sai-step-down]');
-    function stepSize(){return Number(scope.$eval(attrs.saiStep));}
-    function bound(name){
-      var raw=input.getAttribute(name);
-      return raw===null||raw===''?NaN:Number(raw);
-    }
-    function updateTitle(){
-      var s=stepSize();
-      if(up)up.title='Увеличить на '+s;
-      if(down)down.title='Уменьшить на '+s;
-    }
-    function apply(direction){
-      if(input.disabled||input.readOnly)return;
-      var current=input.valueAsNumber;
-      if(!Number.isFinite(current))return; // do not overwrite an unfinished/invalid edit
-      var next=steppedNumber(current,stepSize(),direction,bound('min'),bound('max'));
-      if(next===null||next===current)return;
-      // Let Angular's number-input parser and validators handle the new value.
-      input.value=String(next);
-      var event=input.ownerDocument.createEvent('Event');
-      event.initEvent('input',true,false);
-      input.dispatchEvent(event);
-    }
-    function onUp(e){e.preventDefault();e.stopPropagation();apply(1);}
-    function onDown(e){e.preventDefault();e.stopPropagation();apply(-1);}
-    function onPress(e){e.preventDefault();e.stopPropagation();} // keep input focus
-    function onKey(e){
-      if(e.altKey||e.ctrlKey||e.metaKey)return;
-      var d=e.key==='ArrowUp'||e.keyCode===38?1:e.key==='ArrowDown'||e.keyCode===40?-1:0;
-      if(!d)return;
-      e.preventDefault();e.stopPropagation();apply(d);
-    }
-    input.addEventListener('keydown',onKey,true);
-    if(up){up.addEventListener('mousedown',onPress);up.addEventListener('click',onUp);}
-    if(down){down.addEventListener('mousedown',onPress);down.addEventListener('click',onDown);}
-    var unwatch=scope.$watch(attrs.saiStep,updateTitle);
-    updateTitle();
-    scope.$on('$destroy',function(){
-      unwatch();input.removeEventListener('keydown',onKey,true);
-      if(up){up.removeEventListener('mousedown',onPress);up.removeEventListener('click',onUp);}
-      if(down){down.removeEventListener('mousedown',onPress);down.removeEventListener('click',onDown);}
-    });
-  }};
-});
 angular.module('beamng.apps').directive('saiChoice',function choiceDirective(){
   return {restrict:'E',require:'ngModel',link:function(scope,element,attrs,model){
     var host=element[0], doc=host.ownerDocument, open=false, dead=false, values=[], buttons=[];
@@ -186,7 +130,7 @@ function attachFloatingGeometry(scope,element,$window){
       if(gesture.kind.indexOf('e')!==-1)rect.w=Math.max(Math.min(300,vp.w),Math.min(vp.w-start.x,start.w+dx));
       if(!scope.collapsed&&gesture.kind.indexOf('s')!==-1)rect.h=Math.max(Math.min(300,vp.h),Math.min(vp.h-start.y,start.h+dy));
     }
-    paint();
+    schedule();
   }
   function begin(e,kind){
     if(dead||e.button!==0||gesture)return;
@@ -237,7 +181,10 @@ function attachFloatingGeometry(scope,element,$window){
 angular.module('beamng.apps').directive('soulsAiHud',['$rootScope','$compile','$window',function floatingLauncherFactory($rootScope,$compile,$window){
   // The actual window lives under the root UI scope, not the current HUD layout.
   // An explicit close destroys the window; changing layouts does not.
-  var instance=null, dismissed=false;
+  // The soulsAIHudToggleUI bind hides or restores the whole interface (window
+  // and launcher button); the AI session keeps running either way.
+  var instance=null, dismissed=false, hidden=false, toggleBound=false;
+  var EXIT_MS=170;
   function open(){
     if(instance)return;
     var doc=$window.document;
@@ -252,19 +199,48 @@ angular.module('beamng.apps').directive('soulsAiHud',['$rootScope','$compile','$
       angular.element(layer).remove();
     }
     windowScope.$on('$destroy',cleanup);
-    windowScope.closeWindow=function(){if(instance!==current)return;dismissed=true;windowScope.$destroy();};
+    windowScope.closeWindow=function(){
+      if(instance!==current||current.closing)return;
+      current.closing=true;dismissed=true;
+      var root=layer.querySelector('.sai-root'), reduced=false;
+      try{reduced=!!($window.matchMedia&&$window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+      if(!root||reduced||typeof $window.setTimeout!=='function'){windowScope.$destroy();return;}
+      var done=false;
+      function finish(){if(done)return;done=true;windowScope.$destroy();}
+      root.classList.add('sai-closing');
+      root.addEventListener('animationend',function onEnd(e){if(e&&e.animationName==='saiOut'){root.removeEventListener('animationend',onEnd);finish();}});
+      $window.setTimeout(finish,EXIT_MS+90);
+    };
     try{
       doc.body.appendChild(layer);
       var node=$compile('<souls-ai-hud-window></souls-ai-hud-window>')(windowScope);
       angular.element(layer).append(node);
     }catch(e){windowScope.$destroy();throw e;}
   }
+  function closeCurrent(){if(instance&&typeof instance.scope.closeWindow==='function')instance.scope.closeWindow();}
+  function hideUI(){hidden=true;closeCurrent();}
+  function showUI(){hidden=false;if(!instance)open();}
+  function toggleUI(){if(instance||!hidden)hideUI();else showUI();}
+  // guihooks.trigger('SoulsAIHudToggleUI') from the key bind arrives here once
+  // the app script has been loaded (first placement of the app in a layout).
+  // The listener lives on $rootScope, so the bind keeps working even after the
+  // launcher is removed from the layout; re-placing alone never reopens it.
+  function bindToggle(){
+    if(toggleBound)return;
+    toggleBound=true;
+    $rootScope.$on('SoulsAIHudToggleUI',function(){
+      $rootScope.$evalAsync(function(){toggleUI();});
+    });
+  }
   return {restrict:'EA',replace:true,scope:true,
-    template:'<div style="width:100%;height:100%;pointer-events:none;"><button type="button" ng-show="!saiWindowOpen()" ng-click="saiOpenWindow()" style="pointer-events:auto;background:#243141;color:#e8edf5;border:1px solid #485b71;border-radius:4px;padding:4px 8px;cursor:pointer;font:12px Segoe UI,Arial,sans-serif;">Открыть Souls AI</button></div>',
+    template:'<div style="width:100%;height:100%;pointer-events:none;"><button type="button" ng-show="!saiWindowOpen() && !saiHidden()" ng-click="saiOpenWindow()" title="Показать окно Souls AI" style="pointer-events:auto;background:#242f3d;color:#e9eef4;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:5px 10px;cursor:pointer;font:600 12px Segoe UI,Arial,sans-serif;">Открыть Souls AI</button></div>',
     link:function(scope){
       scope.saiWindowOpen=function(){return !!instance;};
-      scope.saiOpenWindow=open;
-      if(!dismissed)open();
+      scope.saiHidden=function(){return hidden;};
+      scope.saiOpenWindow=function(){hidden=false;open();};
+      scope.saiToggleUI=toggleUI;
+      bindToggle();
+      if(!dismissed&&!hidden)open();
     }};
 }]);
 angular.module('beamng.apps').directive('soulsAiHudWindow',['$interval','$window',function($interval,$window){return {restrict:'EA',replace:true,templateUrl:ROOT+'app.html',link:function(scope,element){

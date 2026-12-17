@@ -155,6 +155,12 @@ function M.startFromBinding()
   if not ok then hotkeyNotice("Souls AI: "..tostring(err),false) end
   return ok
 end
+-- soulsAIHudToggleUI bind: hide or restore the whole Souls AI interface.
+-- Visibility state belongs to the UI; GE only relays the event.
+-- The AI session, GPS route, takeover and gearbox restore are not touched.
+function M.toggleUI()
+  emit('SoulsAIHudToggleUI',{})
+end
 local function reportCode(id)
   local keys={}
   for k in pairs(specs) do keys[#keys+1]=literal(k) end

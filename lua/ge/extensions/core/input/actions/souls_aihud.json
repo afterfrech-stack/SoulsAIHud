@@ -7,5 +7,14 @@
     "onDown": "if not extensions.souls_aihud then extensions.load('souls_aihud') end; if extensions.souls_aihud then extensions.souls_aihud.startFromBinding() end",
     "title": "Souls AI — Запустить AI по GPS",
     "desc": "Запускает AI по текущему GPS-маршруту с последним сохранённым профилем Souls AI HUD."
+  },
+  "soulsAIHudToggleUI": {
+    "cat": "vehicle",
+    "order": 901,
+    "ctx": "tlua",
+    "actionMap": "Normal",
+    "onDown": "if not extensions.souls_aihud then extensions.load('souls_aihud') end; if extensions.souls_aihud then extensions.souls_aihud.toggleUI() end",
+    "title": "Souls AI — Скрыть / показать интерфейс",
+    "desc": "Полностью скрывает окно и кнопку Souls AI; повторное нажатие возвращает интерфейс. AI продолжает работать."
   }
 }
