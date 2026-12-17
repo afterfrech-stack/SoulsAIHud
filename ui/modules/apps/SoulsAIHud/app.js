@@ -189,6 +189,10 @@ angular.module('beamng.apps').directive('soulsAiHud',['$rootScope','$compile','$
     if(instance)return;
     var doc=$window.document;
     if(!doc.body)return;
+    // Singleton guard: if the app script is evaluated/registered more than once
+    // (second placement in a layout or a script re-load), a second closure must
+    // not open a second overlay window.
+    if(doc.body.querySelector('[data-souls-ai-overlay="true"]'))return;
     var layer=doc.createElement('div'), windowScope=$rootScope.$new(true);
     layer.setAttribute('data-souls-ai-overlay','true');
     layer.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;pointer-events:none;';
@@ -228,6 +232,10 @@ angular.module('beamng.apps').directive('soulsAiHud',['$rootScope','$compile','$
   function bindToggle(){
     if(toggleBound)return;
     toggleBound=true;
+    // One listener per UI session even if the directive factory is instantiated
+    // more than once; extra closures must not double-toggle the window.
+    if($rootScope.__saiToggleBound)return;
+    $rootScope.__saiToggleBound=true;
     $rootScope.$on('SoulsAIHudToggleUI',function(){
       $rootScope.$evalAsync(function(){toggleUI();});
     });
@@ -235,7 +243,7 @@ angular.module('beamng.apps').directive('soulsAiHud',['$rootScope','$compile','$
   return {restrict:'EA',replace:true,scope:true,
     template:'<div style="width:100%;height:100%;pointer-events:none;"><button type="button" ng-show="!saiWindowOpen() && !saiHidden()" ng-click="saiOpenWindow()" title="Показать окно Souls AI" style="pointer-events:auto;background:#242f3d;color:#e9eef4;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:5px 10px;cursor:pointer;font:600 12px Segoe UI,Arial,sans-serif;">Открыть Souls AI</button></div>',
     link:function(scope){
-      scope.saiWindowOpen=function(){return !!instance;};
+      scope.saiWindowOpen=function(){return !!instance||!!($window.document.body&&$window.document.body.querySelector('[data-souls-ai-overlay="true"]'));};
       scope.saiHidden=function(){return hidden;};
       scope.saiOpenWindow=function(){hidden=false;open();};
       scope.saiToggleUI=toggleUI;
